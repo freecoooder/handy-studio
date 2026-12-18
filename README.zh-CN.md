@@ -2,7 +2,7 @@
 
 > **本地优先的自治软件交付工作台 —— 自带你的编程 CLI（Bring Your Own Coding CLI）。**
 
-[English](./README.md) · [贡献指南](./CONTRIBUTING.md) · [MIT 协议](./LICENSE)
+[项目官网 (handy.xiziyu.tech)](https://handy.xiziyu.tech) · [English](./README.md) · [贡献指南](./CONTRIBUTING.md) · [MIT 协议](./LICENSE)
 
 HANDY 把你本机已有的编程 CLI（**Claude Code** / **Codex CLI** / **OpenCode**）组织成一支可视化、有硬门禁的 5 人专家交付小队：
 

@@ -2,7 +2,7 @@
 
 > **Local-First Autonomous Software Delivery Studio — Bring Your Own Coding CLI.**
 
-[简体中文](./README.zh-CN.md) · [Contributing](./CONTRIBUTING.md) · [MIT License](./LICENSE)
+[Website (handy.xiziyu.tech)](https://handy.xiziyu.tech) · [简体中文](./README.zh-CN.md) · [Contributing](./CONTRIBUTING.md) · [MIT License](./LICENSE)
 
 HANDY turns your local coding CLI (**Claude Code**, **Codex CLI**, or **OpenCode**) into a structured, visual 5-specialist delivery studio:
 

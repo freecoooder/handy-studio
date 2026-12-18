@@ -1,0 +1,436 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HANDY Studio — 本地优先的自治软件交付工作台</title>
+  <meta name="description" content="HANDY Studio 把你本机的 Claude Code、Codex CLI 或 OpenCode 组织成一支可视化、有硬门禁的 5+1 专家交付小队：原型先拍板、隔离沙箱编码、Gate 1 确定性门禁、只读 CR 与独立黑盒 QA。" />
+  <meta property="og:title" content="HANDY Studio — Local-First Autonomous Software Delivery Studio" />
+  <meta property="og:description" content="Bring Your Own Coding CLI. Prototype-first approval, deterministic Gate 1 checks, quota-safe loop watchdog, and local git worktree isolation." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://handy.xiziyu.tech/" />
+  <meta name="theme-color" content="#FBF9F6" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#0E1014" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" type="image/svg+xml" href="./assets/brand/favicon.svg" />
+  <link rel="icon" href="./assets/brand/favicon.ico" />
+  <script>
+    (function(){
+      var t;
+      try { t = localStorage.getItem("handy-site-theme"); } catch(e) {}
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-in">
+      <a class="brand" href="#top" aria-label="HANDY Studio">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg">
+            <path d="M100 62 C114 60 114 84 98 86" fill="none" stroke="#FF8A3D" stroke-width="7" stroke-linecap="round"/>
+            <path d="M20 54 H100 V66 C100 88 84 100 60 100 H34 L22 110 L26 96 C21 89 20 78 20 66Z" fill="#FF8A3D"/>
+            <ellipse cx="60" cy="54" rx="40" ry="6" fill="#FFB27A"/>
+            <circle cx="50" cy="74" r="3.4" fill="#2A2320"/><circle cx="70" cy="74" r="3.4" fill="#2A2320"/>
+            <path d="M53 82 Q60 88 67 82" fill="none" stroke="#2A2320" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="46" cy="40" r="5" fill="#A3A8B5"/><circle cx="60" cy="24" r="6" fill="#6B7080"/><circle cx="78" cy="16" r="7" fill="#14161A"/>
+          </svg>
+        </span>
+        <span>HANDY&nbsp;Studio</span>
+      </a>
+
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#workflow" data-i18n="nav.workflow">工作流</a>
+        <a href="#safety" data-i18n="nav.safety">门禁与护额</a>
+        <a href="#worktree" data-i18n="nav.worktree">Worktree 仓库</a>
+        <a href="#quickstart" data-i18n="nav.quickstart">快速开始</a>
+      </nav>
+
+      <span class="nav-sp"></span>
+
+      <div class="nav-acts">
+        <button type="button" class="ico-btn" id="langBtn" aria-label="Switch language">EN</button>
+        <button type="button" class="ico-btn" id="themeBtn" aria-label="切换深浅主题" title="切换深浅主题">
+          <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+        </button>
+        <a class="nav-gh" href="https://github.com/freecoooder/handy-studio" target="_blank" rel="noopener">
+          <svg viewBox="0 0 24 24" fill="currentColor" width="15" height="15" aria-hidden="true"><path d="M12 .5C5.65.5.5 5.65.5 12c0 5.08 3.29 9.39 7.86 10.91.57.1.78-.25.78-.55v-1.95c-3.2.7-3.88-1.54-3.88-1.54-.52-1.33-1.28-1.69-1.28-1.69-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.68 0-1.25.45-2.28 1.18-3.08-.12-.29-.51-1.46.11-3.04 0 0 .97-.31 3.17 1.18a11 11 0 0 1 5.77 0c2.2-1.49 3.17-1.18 3.17-1.18.62 1.58.23 2.75.11 3.04.74.8 1.18 1.83 1.18 3.08 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14v3.17c0 .31.21.66.79.55A11.51 11.51 0 0 0 23.5 12C23.5 5.65 18.35.5 12 .5Z"/></svg>
+          <span>GitHub</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero: Product-Forward -->
+    <section class="hero">
+      <div class="hero-grid">
+        <div>
+          <h1><span data-i18n="hero.h1a">自带你的编程 CLI，把想法稳妥交付为</span><span class="sig-word"><span data-i18n="hero.h1b">可运行成品</span><svg class="sig-stroke" viewBox="0 0 220 12" fill="none" aria-hidden="true"><path d="M3 8.5C46 2.8 134 1.8 217 7.5" stroke="#FF8A3D" stroke-width="4" stroke-linecap="round"/></svg></span></h1>
+          <p class="hero-sub" data-i18n="hero.sub">
+            接入本机已有的 Claude Code、Codex CLI 或 OpenCode，以「原型先拍板 → 隔离沙箱编码 → Gate 1 硬门禁 → 只读 CR 与独立黑盒 QA」跑完完整工程闭环，零云厂商绑定。
+          </p>
+          <div class="hero-ctas">
+            <a class="btn-pri" href="#quickstart">
+              <span data-i18n="hero.ctaPri">3 分钟本地跑起来</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+            </a>
+            <a class="btn-ghost" href="https://github.com/freecoooder/handy-studio" target="_blank" rel="noopener">
+              <span data-i18n="hero.ctaSec">查看 GitHub 源码 ↗</span>
+            </a>
+          </div>
+          <p class="hero-trust">
+            <span data-i18n="hero.t1">Node 22.6+ 原生运行</span><i></i>
+            <span data-i18n="hero.t2">零前端构建</span><i></i>
+            <span data-i18n="hero.t3">内置 Mock 零 Key 体验</span>
+          </p>
+        </div>
+
+        <div class="hero-visual">
+          <div class="shot-frame">
+            <div class="shot-chrome">
+              <i aria-hidden="true"></i><i aria-hidden="true"></i><i aria-hidden="true"></i>
+              <span class="shot-url">127.0.0.1:4310</span>
+              <span class="chrome-sp"></span>
+              <div class="view-switch" role="tablist" aria-label="视图切换">
+                <button type="button" class="view-btn on" data-hview="motion" role="tab" aria-selected="true" data-i18n="hero.vMotion">动态演示</button>
+                <button type="button" class="view-btn" data-hview="shot" role="tab" aria-selected="false" data-i18n="hero.vShot">真机实拍</button>
+              </div>
+            </div>
+
+            <!-- Interactive 60fps Motion Choreography Stage -->
+            <div class="motion-stage" id="motionStage" aria-label="HANDY Studio 多角色协作交付动态演示">
+              <div class="ms-grid-bg" aria-hidden="true"></div>
+              <div class="ms-top">
+                <span class="ms-pill-live">
+                  <span class="ms-pulse" aria-hidden="true"></span>
+                  <span id="msStepPill">01 / 06 · 需求契约</span>
+                </span>
+                <div class="ms-ctrl">
+                  <button type="button" class="ms-play-btn" id="msPlayBtn" aria-pressed="false">
+                    <span id="msPlayLabel" data-i18n="hero.pause">暂停</span>
+                  </button>
+                </div>
+              </div>
+
+              <div class="ms-arena" id="msArena">
+                <svg class="ms-svg" id="msSvg" viewBox="0 0 600 250" preserveAspectRatio="none" aria-hidden="true">
+                  <path class="ms-fan-arc" d="M 92 146 Q 112 96 162 66 Q 228 30 300 36 Q 372 30 438 66 Q 488 96 508 146" />
+                  <path class="ms-wire" id="wire-pm" d="M 300 202 Q 170 205 92 146" />
+                  <path class="ms-wire" id="wire-ui" d="M 300 202 Q 210 132 162 66" />
+                  <path class="ms-wire" id="wire-arch" d="M 300 202 Q 300 116 300 36" />
+                  <path class="ms-wire" id="wire-eng" d="M 300 202 Q 390 132 438 66" />
+                  <path class="ms-wire" id="wire-qa" d="M 300 202 Q 430 205 508 146" />
+                </svg>
+
+                <div class="ms-packet" id="msPacket" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m22 2-7 20-4-9-9-4Z"/><path d="M22 2 11 13"/></svg>
+                </div>
+
+                <button type="button" class="ms-node" data-beat="0" style="left:15.3%;top:58.4%">
+                  <span class="ms-ring"><img src="./assets/avatars/avatar-pm.png" alt="阿规" /></span>
+                  <span class="ms-tag" data-i18n="ms.pm">阿规 · PM</span>
+                </button>
+                <button type="button" class="ms-node" data-beat="1" style="left:27%;top:26.4%">
+                  <span class="ms-ring"><img src="./assets/avatars/avatar-design.png" alt="小彩" /></span>
+                  <span class="ms-tag" data-i18n="ms.ui">小彩 · UI</span>
+                </button>
+                <button type="button" class="ms-node" data-beat="2" style="left:50%;top:14.4%">
+                  <span class="ms-ring"><img src="./assets/avatars/avatar-researcher.png" alt="阿构" /></span>
+                  <span class="ms-tag" data-i18n="ms.arch">阿构 · Arch</span>
+                </button>
+                <button type="button" class="ms-node" data-beat="3" style="left:73%;top:26.4%">
+                  <span class="ms-ring"><img src="./assets/avatars/avatar-eng.png" alt="阿铁" /></span>
+                  <span class="ms-tag" data-i18n="ms.eng">阿铁 · Eng</span>
+                </button>
+                <button type="button" class="ms-node" data-beat="5" style="left:84.7%;top:58.4%">
+                  <span class="ms-ring"><img src="./assets/avatars/avatar-qa.png" alt="小核" /></span>
+                  <span class="ms-tag" data-i18n="ms.qa">小核 · QA</span>
+                </button>
+                <button type="button" class="ms-node hub" data-beat="4" style="left:50%;top:80.8%">
+                  <span class="ms-ring"><span class="ms-halo" aria-hidden="true"></span><img src="./assets/avatars/avatar-handy.png" alt="Handy" /></span>
+                  <span class="ms-tag">Handy</span>
+                </button>
+              </div>
+
+              <div class="ms-foot">
+                <div class="ms-card">
+                  <div class="ms-card-main">
+                    <div class="ms-card-hd">
+                      <span id="msCardTitle"></span>
+                      <span class="ms-card-badge" id="msCardBadge"></span>
+                    </div>
+                    <div class="ms-card-sub mono" id="msCardSub"></div>
+                  </div>
+                  <div class="ms-gates" id="msGates" aria-label="Gate 1 校验状态">
+                    <span class="ms-gchip">db</span>
+                    <span class="ms-gchip">tsc</span>
+                    <span class="ms-gchip">lint</span>
+                    <span class="ms-gchip">test</span>
+                    <span class="ms-gchip">build</span>
+                    <span class="ms-gchip">e2e</span>
+                  </div>
+                </div>
+
+                <div class="ms-beats" id="msBeats" role="tablist" aria-label="交付阶段节拍"></div>
+              </div>
+            </div>
+
+            <!-- Real 2x Workbench Screenshot (Light / Dark) -->
+            <div class="shot-img-wrap" id="heroShotWrap" hidden>
+              <img class="shot-img shot-img-light" src="./assets/workbench-light.png" alt="HANDY Studio 本地工作台浅色界面实拍：5+1 专家协作图、Gate 1 确定性门禁与离线报告证据流" width="1280" height="800" />
+              <img class="shot-img shot-img-dark" src="./assets/workbench-dark.png" alt="HANDY Studio 本地工作台深色界面实拍：5+1 专家协作图、Gate 1 确定性门禁与离线报告证据流" width="1280" height="800" />
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Proof & CLI Strip -->
+    <section class="proof" aria-label="关键工程指标">
+      <div class="wrap">
+        <div class="proof-grid">
+          <div>
+            <div class="metric-val tnum">5<em>+</em>1</div>
+            <div class="metric-lbl" data-i18n="proof.m1">职责分离的专家团队（PM / UI / Arch / Eng / QA + Handy 总控）</div>
+          </div>
+          <div>
+            <div class="metric-val tnum">7<em>/</em>7</div>
+            <div class="metric-lbl" data-i18n="proof.m2">绑定真实 Git Commit 的确定性机器门禁，拒绝口头完工</div>
+          </div>
+          <div>
+            <div class="metric-val tnum">0</div>
+            <div class="metric-lbl" data-i18n="proof.m3">私有云或企业 IM 绑定，所有产物与离线 HTML 报告 100% 留在本机</div>
+          </div>
+          <div>
+            <div class="metric-val tnum">23<em>/</em>23</div>
+            <div class="metric-lbl" data-i18n="proof.m4">覆盖看门狗、Worktree、离线报告与 CSRF/CSP 安全防护的自动化测试</div>
+          </div>
+        </div>
+
+        <div class="cli-strip">
+          <span class="cli-label" data-i18n="proof.byo">Bring Your Own Coding CLI</span>
+          <div class="cli-list">
+            <span class="cli-pill"><img src="./assets/models/claude.svg" alt="" />Claude Code CLI</span>
+            <span class="cli-pill"><img src="./assets/models/openai.svg" alt="" />OpenAI Codex CLI</span>
+            <span class="cli-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <rect x="3" y="3" width="18" height="18" rx="3" stroke="currentColor" stroke-width="2.4"/>
+                <rect x="8" y="10" width="8" height="6" rx="1" fill="currentColor"/>
+              </svg>
+              OpenCode
+            </span>
+            <span class="cli-pill">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"/>
+              </svg>
+              Built-in Mock Demo
+            </span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Row 1: Interactive 5+1 Specialist Pipeline -->
+    <section class="sec reveal" id="workflow">
+      <div class="wrap">
+        <div class="feat-row">
+          <div class="feat-copy">
+            <span class="eyebrow" data-i18n="f1.eye">01 · PROTOTYPE-FIRST PIPELINE</span>
+            <h2 data-i18n="f1.title">先拍板可点击原型，再让工程进场</h2>
+            <p data-i18n="f1.desc">
+              普通单 Agent 容易拿到一句话就埋头改几十个文件，最后方向跑偏。HANDY 把交付拆成清晰契约：小彩先生成单文件可交互 HTML 原型，你点头确认后，阿构与阿铁再按最小代码量落地实现。
+            </p>
+            <ul class="feat-bullets">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f1.b1">工作台内嵌沙箱预览原型，支持多轮自然语言修订，满意再开工</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f1.b2">每个角色的 Skill 规则（engine/skills/*.md）支持界面热编辑，也可挂载自定义专家</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f1.b3">成果页内嵌 1280px 桌面 / 390px 手机实时预览，边试玩边提局部返工</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="feat-panel">
+            <div class="panel-card">
+              <div class="team-tabs" id="teamTabs" role="tablist" aria-label="专家角色"></div>
+              <div class="role-detail" id="roleDetail" role="tabpanel"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Row 2: Quota-Safe Watchdog + Deterministic Gate 1 -->
+    <section class="sec sec-alt reveal" id="safety">
+      <div class="wrap">
+        <div class="feat-row rev">
+          <div class="feat-copy">
+            <span class="eyebrow" data-i18n="f2.eye">02 · QUOTA-SAFE &amp; ZERO-HALLUCINATION</span>
+            <h2 data-i18n="f2.title">空转看门狗止损护额，硬门禁验真不轻信口头汇报</h2>
+            <p data-i18n="f2.desc">
+              当模型陷入连续 Edit failed 或反复撞上同一编译错误时，流式看门狗会立即中止进程并保留现场——严格只熔断、不自动换模型接棒，杜绝后台悄悄跑光备选额度。
+            </p>
+            <ul class="feat-bullets">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f2.b1">autoSwitchModel 默认关闭；熔断后清晰展示报错，由你决定「修复重试」或「手动换模型」</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f2.b2">Gate 1 全部由确定性脚本跑出真实退出码，并由只读架构师 CR + 上下文隔离 QA 复核</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f2.b3">内置零依赖离线单文件 HTML 报告生成器（PLAN / CR / QA / Delivery），脱网也能看</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="feat-panel">
+            <div class="term-box">
+              <div class="term-hd">
+                <span>StreamLoopWatchdog · Circuit Breaker</span>
+                <code>autoSwitchModel: false</code>
+              </div>
+              <div class="term-body">
+                <div><span class="t-dim">[18:41:09]</span> <span class="t-warn">stderr</span> Error: Edit failed — oldString not found in src/app/page.tsx (5/6)</div>
+                <div><span class="t-dim">[18:41:12]</span> <span class="t-warn">stderr</span> Error: Edit failed — oldString not found in src/app/page.tsx (6/6)</div>
+                <div><span class="t-dim">[18:41:12]</span> <span class="t-bad">[loop-watchdog]</span> 连续 6 次 Edit 失败，已自动熔断止损</div>
+                <div><span class="t-dim">[18:41:12]</span> <span class="t-ok">[quota-guard]</span> 已终止子进程并保留检查点，未自动切换备选模型</div>
+              </div>
+            </div>
+
+            <div class="gate-strip" aria-label="Gate 1 确定性门禁项">
+              <div class="gate-cell"><code>db_sync</code><span class="gate-ok">PASS</span></div>
+              <div class="gate-cell"><code>typecheck</code><span class="gate-ok">PASS</span></div>
+              <div class="gate-cell"><code>lint</code><span class="gate-ok">PASS</span></div>
+              <div class="gate-cell"><code>unit_test</code><span class="gate-ok">PASS</span></div>
+              <div class="gate-cell"><code>build</code><span class="gate-ok">PASS</span></div>
+              <div class="gate-cell"><code>health</code><span class="gate-ok">200</span></div>
+              <div class="gate-cell"><code>e2e</code><span class="gate-ok">PASS</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Feature Row 3: Git Worktree + Pluggable Gate + Security -->
+    <section class="sec reveal" id="worktree">
+      <div class="wrap">
+        <div class="feat-row">
+          <div class="feat-copy">
+            <span class="eyebrow" data-i18n="f3.eye">03 · EXISTING REPOS &amp; LOCAL SECURITY</span>
+            <h2 data-i18n="f3.title">从 0 起步，或直接接入你现有的本地 Git 仓库</h2>
+            <p data-i18n="f3.desc">
+              既可以基于内置 Next.js + Prisma + Playwright 脚手架从零做出可预览应用，也可以直接指定本机任意代码库——HANDY 会在独立 git worktree 分支上开发并自动适配技术栈门禁，绝不触碰 main 分支。
+            </p>
+            <ul class="feat-bullets">
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f3.b1">自动识别 Node/TS、Python、Go、Rust，或通过仓库根 .handy-gate.json 自定义校验命令</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f3.b2">交付后直接在工作台审查彩色 Diff 视图，确认满意再手动合并或提 PR</span>
+              </li>
+              <li>
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>
+                <span data-i18n="f3.b3">本地服务内置 Host/Origin/CSRF 校验、原型 CSP 沙箱与符号链接越界拦截</span>
+              </li>
+            </ul>
+          </div>
+
+          <div class="feat-panel">
+            <div class="panel-card">
+              <div class="mode-switch" role="tablist" aria-label="工作区模式对比">
+                <button type="button" class="mode-btn on" data-mode="worktree" role="tab" aria-selected="true" data-i18n="f3.tabWt">接入本地 Git 仓库（Worktree）</button>
+                <button type="button" class="mode-btn" data-mode="template" role="tab" aria-selected="false" data-i18n="f3.tabTpl">从 0 新建（Next.js 脚手架）</button>
+              </div>
+              <pre class="mode-code" id="modeCode"></pre>
+              <div class="sec-pills">
+                <div class="sec-pill">
+                  <b data-i18n="f3.s1t">DNS Rebinding &amp; CSRF 防护</b>
+                  <span data-i18n="f3.s1d">校验 Host / Origin / Sec-Fetch-Site / JSON</span>
+                </div>
+                <div class="sec-pill">
+                  <b data-i18n="f3.s2t">原型 CSP 沙箱隔离</b>
+                  <span data-i18n="f3.s2d">iframe sandbox + CSP，不授予 allow-same-origin</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quickstart -->
+    <section class="sec sec-alt reveal" id="quickstart">
+      <div class="wrap">
+        <div class="qs-head">
+          <span class="eyebrow" data-i18n="qs.eye">QUICK START</span>
+          <h2 data-i18n="qs.title">4 条命令，在自己电脑上跑起来</h2>
+          <p data-i18n="qs.desc">只需要 Node.js 22.6+、pnpm 和 Git；如果暂时没配 API Key，打开界面点左下角「自检」即可一键运行内置 Mock Demo。</p>
+        </div>
+
+        <div class="qs-grid">
+          <div class="cmd-card">
+            <div class="cmd-top">
+              <span>bash · Local Workbench</span>
+              <button type="button" class="copy-btn" id="copyCmdBtn">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg>
+                <span id="copyCmdText" data-i18n="qs.copy">复制命令</span>
+              </button>
+            </div>
+            <pre class="cmd-pre" id="quickstartPre"><span class="c-comment"># 1. Clone repository</span>
+<span class="c-prompt">$ </span>git clone https://github.com/freecoooder/handy-studio.git &amp;&amp; cd handy-studio
+
+<span class="c-comment"># 2. Install engine &amp; starter template dependencies</span>
+<span class="c-prompt">$ </span>pnpm run setup
+
+<span class="c-comment"># 3. Inspect local Node / Git / Coding CLIs</span>
+<span class="c-prompt">$ </span>pnpm run doctor
+
+<span class="c-comment"># 4. Launch local workbench (http://127.0.0.1:4310)</span>
+<span class="c-prompt">$ </span>pnpm run serve</pre>
+          </div>
+
+          <div class="qs-steps">
+            <div class="qs-step">
+              <span class="qs-num">1</span>
+              <div>
+                <b data-i18n="qs.st1t">检测本机编程 CLI</b>
+                <span data-i18n="qs.st1d">自动发现已安装的 opencode / claude / codex；也可零配置跑 mock 模式熟悉闭环。</span>
+              </div>
+            </div>
+            <div class="qs-step">
+              <span class="qs-num">2</span>
+              <div>
+                <b data-i18n="qs.st2t">发起任务并拍板交互原型</b>
+                <span data-i18n="qs.st2d">输入需求或指向本地 Git 仓库，确认细节与原型后再进入隔离编码阶段。</span>
+              </div>
+            </div>
+            <div class="qs-step">
+              <span class="qs-num">3</span>
+              <div>
+                <b data-i18n="qs.st3t">开启桌面提醒，回来直接验货</b>
+                <span data-i18n="qs.st3d">打开成果页内嵌 1280/390 预览、Diff 视图与离线 HTML 报告，随时发起局部返工。</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script src="./app.js"></script>
+</body>
+</html>
