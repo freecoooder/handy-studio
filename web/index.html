@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>HANDY · 聊聊天，喝喝茶，事就办好了</title>
+  <script>
+    (function () {
+      var t;
+      try { t = localStorage.getItem("handy-theme"); } catch (e) {}
+      if (!t) t = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+      document.documentElement.dataset.theme = t;
+    })();
+  </script>
+  <link rel="icon" type="image/svg+xml" href="/assets/brand/favicon.svg" />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <!-- Opening Loading Splash (matching HANDY brand prototype) -->
+  <div class="splash" id="splash" role="status" aria-live="polite">
+    <div class="lg-wrap">
+      <svg class="lg-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M100 62 C114 60 114 84 98 86" fill="none" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round"/>
+        <path d="M20 54 H100 V66 C100 88 84 100 60 100 H34 L22 110 L26 96 C21 89 20 78 20 66Z" fill="#FF8A3D"/>
+        <ellipse cx="60" cy="54" rx="40" ry="6" fill="#FFB27A"/>
+        <circle cx="50" cy="74" r="3" fill="#2A2320"/><circle cx="70" cy="74" r="3" fill="#2A2320"/>
+        <path d="M53 82 Q60 88 67 82" fill="none" stroke="#2A2320" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="42" cy="82" rx="4" ry="2.4" fill="#FF5C6C" opacity=".32"/>
+        <ellipse cx="78" cy="82" rx="4" ry="2.4" fill="#FF5C6C" opacity=".32"/>
+        <circle cx="45.1" cy="42.3" r="5"/><circle cx="58.1" cy="24.9" r="6"/><circle cx="78.2" cy="16.4" r="7"/>
+      </svg>
+    </div>
+    <b>HANDY</b>
+    <span>一杯茶的工夫，团队就到齐了</span>
+  </div>
+
+  <!-- Toast notification on real delivery -->
+  <div class="toast" id="toast">
+    <span class="tl">
+      <svg class="lg-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+        <path d="M100 62 C114 60 114 84 98 86" fill="none" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round"/>
+        <path d="M20 54 H100 V66 C100 88 84 100 60 100 H34 L22 110 L26 96 C21 89 20 78 20 66Z" fill="#FF8A3D"/>
+        <ellipse cx="60" cy="54" rx="40" ry="6" fill="#FFB27A"/>
+        <circle cx="50" cy="74" r="3" fill="#2A2320"/><circle cx="70" cy="74" r="3" fill="#2A2320"/>
+        <path d="M53 82 Q60 88 67 82" fill="none" stroke="#2A2320" stroke-width="2.6" stroke-linecap="round"/>
+        <ellipse cx="42" cy="82" rx="4" ry="2.4" fill="#FF5C6C" opacity=".32"/>
+        <ellipse cx="78" cy="82" rx="4" ry="2.4" fill="#FF5C6C" opacity=".32"/>
+        <circle cx="45.1" cy="42.3" r="5" fill="#A3A8B5"/><circle cx="58.1" cy="24.9" r="6" fill="#6B7080"/><circle cx="78.2" cy="16.4" r="7" fill="#14161A"/>
+      </svg>
+    </span>
+    <div>
+      <b>茶凉之前，搞定</b>
+      <small id="toastSub"></small>
+    </div>
+  </div>
+
+  <div class="app" id="appRoot" data-mob-view="arena">
+    <!-- MOBILE (<900px) Compact Top Bar + View Switcher -->
+    <header class="mob-bar" id="mobBar">
+      <div class="mob-row1">
+        <span class="mob-logo" aria-hidden="true">
+          <svg class="lg-svg" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+            <path d="M100 62 C114 60 114 84 98 86" fill="none" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round"/>
+            <path d="M20 54 H100 V66 C100 88 84 100 60 100 H34 L22 110 L26 96 C21 89 20 78 20 66Z" fill="#FF8A3D"/>
+            <ellipse cx="60" cy="54" rx="40" ry="6" fill="#FFB27A"/>
+            <circle cx="50" cy="74" r="3" fill="#2A2320"/><circle cx="70" cy="74" r="3" fill="#2A2320"/>
+            <path d="M53 82 Q60 88 67 82" fill="none" stroke="#2A2320" stroke-width="2.6" stroke-linecap="round"/>
+          </svg>
+        </span>
+        <select id="mobTaskSel" class="mob-sel" aria-label="切换任务"></select>
+        <button type="button" class="mob-ico-btn" id="mobNewBtn" aria-label="新任务" title="新任务"><i data-lucide="plus" class="ico"></i></button>
+        <button type="button" class="mob-ico-btn" id="mobGlossBtn" aria-label="词汇小册子" title="词汇小册子"><i data-lucide="book-open" class="ico"></i></button>
+      </div>
+      <div class="mob-tabs" id="mobTabs" role="group" aria-label="工作台视图">
+        <button type="button" class="mob-tab on" data-mview="arena" aria-pressed="true">协作图</button>
+        <button type="button" class="mob-tab" data-mview="chat" aria-pressed="false">执行与成果</button>
+        <button type="button" class="mob-tab" data-mview="tasks" aria-pressed="false">任务</button>
+      </div>
+    </header>
+
+    <!-- LEFT: Brand + Search + Live Task List -->
+    <aside class="left">
+      <div class="brand">
+        <span class="logo">
+          <svg class="lg-svg" aria-hidden="true" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120">
+            <path d="M100 62 C114 60 114 84 98 86" fill="none" stroke="#FF8A3D" stroke-width="6" stroke-linecap="round"/>
+            <path d="M20 54 H100 V66 C100 88 84 100 60 100 H34 L22 110 L26 96 C21 89 20 78 20 66Z" fill="#FF8A3D"/>
+            <ellipse cx="60" cy="54" rx="40" ry="6" fill="#FFB27A"/>
+            <circle cx="50" cy="74" r="3" fill="#2A2320"/><circle cx="70" cy="74" r="3" fill="#2A2320"/>
+            <path d="M53 82 Q60 88 67 82" fill="none" stroke="#2A2320" stroke-width="2.6" stroke-linecap="round"/>
+            <ellipse cx="42" cy="82" rx="4" ry="2.4" fill="#FF5C6C" opacity=".32"/>
+            <ellipse cx="78" cy="82" rx="4" ry="2.4" fill="#FF5C6C" opacity=".32"/>
+            <circle cx="45.1" cy="42.3" r="5" fill="#A3A8B5"/><circle cx="58.1" cy="24.9" r="6" fill="#6B7080"/><circle cx="78.2" cy="16.4" r="7" fill="#14161A"/>
+          </svg>
+        </span>
+        <div><b>HANDY</b><small>聊聊天，喝喝茶</small></div>
+        <button class="themeBtn" id="themeBtn" aria-label="切换深浅色" title="切换深浅色">
+          <i data-lucide="moon" class="ico i-moon"></i>
+          <i data-lucide="sun" class="ico i-sun"></i>
+        </button>
+      </div>
+
+      <button class="newtask" id="newTask">
+        <i data-lucide="plus" class="ico"></i>新任务
+      </button>
+
+      <label class="search">
+        <i data-lucide="search" class="ico"></i>
+        <input id="taskSearch" placeholder="搜索任务" />
+      </label>
+
+      <div class="tfilters" id="taskFilters" role="tablist" aria-label="任务状态筛选">
+        <button type="button" class="tfilter on" data-tfilter="all" role="tab" aria-selected="true">全部</button>
+        <button type="button" class="tfilter" data-tfilter="active" role="tab" aria-selected="false">进行中</button>
+        <button type="button" class="tfilter" data-tfilter="attention" role="tab" aria-selected="false">需处理</button>
+        <button type="button" class="tfilter" data-tfilter="done" role="tab" aria-selected="false">已交付</button>
+        <button type="button" class="tfilter" data-tfilter="archived" role="tab" aria-selected="false">归档<em id="archCount" hidden>0</em></button>
+      </div>
+
+      <div class="tlist" id="tlist"></div>
+
+      <div class="usage">
+        <div class="usage-row">
+          <span class="sdot" id="sseDot" style="background:var(--page-ok)"></span>
+          <span id="sseLabel">后端实时引擎已连接</span>
+          <div class="usage-btns">
+            <button type="button" class="gloss-entry-btn" id="notifyToggleBtn" aria-pressed="false" title="开启桌面提醒（原型待拍板 / 交付完成 / 空转熔断）">
+              <i data-lucide="bell" class="ico"></i>
+            </button>
+            <button type="button" class="gloss-entry-btn" id="openDoctorBtn" title="检测本机 Node / Git / Coding CLI 与模板环境">
+              <span class="doc-dot" id="doctorDot" aria-hidden="true"></span>
+              <span>自检</span>
+            </button>
+            <button type="button" class="gloss-entry-btn" id="openGlossBtn" title="设计/工程专业词汇人话词典">
+              <i data-lucide="book-open" class="ico"></i>
+              <span>词汇</span>
+            </button>
+          </div>
+        </div>
+        <div class="usage-sub" id="serverMeta">SSE 实时推流 · 刷新无损恢复</div>
+      </div>
+    </aside>
+
+    <!-- CENTER: Goal Banner + Signature Fan Collaboration Arena -->
+    <main class="center" id="centerPane">
+      <div class="center-rail" id="centerRail">
+        <button type="button" class="rail-btn" id="arenaExpandBtn" aria-label="展开协作图" title="展开协作图">
+          <i data-lucide="panel-left-open" class="ico"></i>
+        </button>
+        <span class="rail-dot" id="railDot" aria-hidden="true"></span>
+        <span class="rail-avatar" id="railAvatar" aria-hidden="true"></span>
+        <span class="rail-steps" id="railSteps" title="阶段进度">0/8</span>
+        <span class="rail-label">协作图</span>
+      </div>
+      <div class="goal">
+        <div class="goal-top">
+          <div class="goal-head">
+            <div class="k" id="gMeta">目标</div>
+            <div class="goal-title-row">
+              <h1 id="gTitle">加载中...</h1>
+              <span class="pst" id="pSt">等待调度</span>
+            </div>
+          </div>
+          <div class="gstat-nums">
+            <div>
+              <div class="n" id="gRoles">5+1</div>
+              <div class="l">专家+总控</div>
+            </div>
+            <div class="hide">
+              <div class="n" id="gTasks">0/8</div>
+              <div class="l">阶段进度</div>
+            </div>
+            <button type="button" class="layout-ico-btn" id="arenaCollapseBtn" aria-label="收起协作图，扩大右侧阅读区" title="专注阅读（收起协作图）">
+              <i data-lucide="panel-left-close" class="ico"></i>
+            </button>
+          </div>
+        </div>
+        <div class="goal-ctrl" id="goalCtrl" hidden>
+          <div class="player" id="ctrlBar">
+            <select id="resumeModel" class="resume-sel" hidden aria-hidden="true" tabindex="-1">
+              <option value="opencode|anthropic/claude-sonnet-4-5">opencode · claude-sonnet-4-5</option>
+              <option value="opencode|openai/gpt-5">opencode · gpt-5</option>
+              <option value="claude|">claude CLI</option>
+              <option value="codex|">codex CLI</option>
+            </select>
+            <button class="pbtn main" id="resumeBtn" hidden aria-hidden="true" tabindex="-1"><i data-lucide="play" class="ico"></i>继续执行</button>
+            <button class="pbtn danger" id="cancelBtn" hidden aria-hidden="true" tabindex="-1"><i data-lucide="square" class="ico"></i>停止</button>
+            <button class="pbtn preview" id="previewBtn" style="display:none"><i data-lucide="external-link" class="ico"></i>打开预览</button>
+            <button type="button" class="pbtn mob-status-jump" id="mobGoStatusBtn">查看状态与操作 →</button>
+          </div>
+        </div>
+        <div class="steps" id="gSteps"></div>
+      </div>
+
+      <div class="gate-bar" id="gateDock">
+        <div class="gate-dock-head">
+          <div class="gate-dock-title">
+            <i data-lucide="shield-check" class="ico" style="width:13px;height:13px"></i>
+            <span>Gate 1 硬门禁</span>
+          </div>
+          <span class="gate-commit" id="gateCommit"></span>
+        </div>
+        <div class="gate-pills" id="gatePills"></div>
+      </div>
+
+      <div class="arena" id="arena">
+        <svg class="links" id="links"></svg>
+        <div id="nodes"></div>
+
+        <div class="me" id="me" role="button" tabindex="0" title="点击只看总控与你的消息">
+          <div class="ring live" id="meRing"></div>
+          <div class="nm" id="meNm"></div>
+          <div class="du">提出目标 · 分工协调 · 硬门禁兜底</div>
+        </div>
+
+        <button type="button" class="add-role-btn" id="addRoleBtn" title="添加专家角色（调研/文案/安全/运维/自定义）">
+          <span class="add-ring"><i data-lucide="plus" class="ico"></i></span>
+          <span class="add-lbl">添加角色</span>
+        </button>
+
+        <div class="legend2">
+          <span><i style="border-color:var(--page-brand)"></i>正在交接</span>
+          <span><i style="border-color:var(--page-warn)"></i>待修复 / 排队</span>
+          <span><i style="border-color:var(--page-ok);border-top-style:solid"></i>已完成</span>
+        </div>
+
+        <!-- Floating Role Inspector Panel (same design as prototype) -->
+        <div class="panel" id="panel"></div>
+      </div>
+    </main>
+
+    <div class="pane-resizer" id="paneResizer" role="separator" aria-orientation="vertical" aria-label="拖动调整协作图与内容区宽度，双击重置" tabindex="0"></div>
+
+    <!-- RIGHT: Hero Group Chat + Live Thinking Stream + Artifacts / Delivery Tabs -->
+    <aside class="right" id="rightPane">
+      <div class="ch" id="rightHeader">
+        <button type="button" class="layout-focus-btn" id="layoutFocusBtn" aria-pressed="false" title="切换专注阅读模式（收起/展开协作图）">
+          <i data-lucide="maximize-2" class="ico i-expand"></i>
+          <i data-lucide="minimize-2" class="ico i-restore"></i>
+          <span id="layoutFocusText">专注阅读</span>
+        </button>
+        <div style="min-width:0">
+          <b id="cTitle">执行记录</b>
+          <small id="cSub">实时接收后端状态机与 Agent 执行轨迹</small>
+        </div>
+        <div class="mini" id="cMembers"></div>
+      </div>
+
+      <!-- Clean Right View Switcher -->
+      <div class="rtabs" role="tablist">
+        <button class="rtab on" data-rtab="chat">执行记录</button>
+        <button class="rtab" data-rtab="artifacts">产物文件 <em id="artCount">0</em></button>
+        <button class="rtab" data-rtab="delivery">成果</button>
+        <button type="button" class="mob-role-btn" id="mobRoleFilterBtn" aria-expanded="false" aria-controls="rightHeader" title="按角色筛选记录">
+          <i data-lucide="users" class="ico"></i>
+          <span id="mobRoleFilterLabel">角色</span>
+        </button>
+      </div>
+
+      <div class="task-status" id="taskStatus" hidden>
+        <div class="run-info" id="taskRunInfo"></div>
+        <div class="task-recovery" id="taskRecovery" hidden></div>
+      </div>
+
+      <div class="fbar" id="fbar" aria-live="polite"></div>
+
+      <!-- View 1: Live Group Chat -->
+      <div class="msgs" id="msgs"></div>
+
+      <!-- View 2: Live Artifacts Viewer -->
+      <div class="rview" id="artView" hidden></div>
+
+      <!-- View 3: Delivery Bundle + Gate + AC Matrix + Screenshots -->
+      <div class="rview" id="delView" hidden></div>
+
+      <div class="composer" id="composer">
+        <div class="qk" id="qk"></div>
+        <div class="cbox">
+          <textarea id="inp" rows="2" placeholder="对当前任务提出修改意见或输入「继续」断点续跑..."></textarea>
+          <div class="cbar">
+            <div class="cmode" id="composerMode" role="group" aria-label="输入模式">
+              <button type="button" class="cmbtn on" data-cmode="task">当前任务</button>
+              <button type="button" class="cmbtn" data-cmode="new">开新任务</button>
+            </div>
+            <button class="ib" id="openNewBtn" title="打开详细新任务配置"><i data-lucide="sliders-horizontal" class="ico"></i></button>
+            <span class="tgt" id="tgt">发给当前任务（不会误建新任务）</span>
+            <button class="send" id="send" aria-label="发送指令" title="发送指令"><i data-lucide="arrow-up" class="ico"></i></button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- New Task 2-Step Contract Modal (Pre-Sleep 2-Minute Alignment) -->
+  <div class="scrim" id="newModal" role="dialog" aria-modal="true" aria-labelledby="newModalTitle">
+    <div class="new-dialog">
+      <div class="whd">
+        <h3 id="newModalTitle">新建交付任务</h3>
+        <div class="wiz-steps">
+          <span class="ws on" id="ws1"><b>1</b> 目标与模型</span>
+          <span class="ws" id="ws2"><b>2</b> 细节确认</span>
+        </div>
+        <button class="x" id="closeNewModal" aria-label="关闭"><i data-lucide="x" class="ico"></i></button>
+      </div>
+      <form id="newTaskForm" class="new-form">
+        <!-- Step 1: Goal & Executor -->
+        <div id="newStep1">
+          <div class="ws-mode-bar" id="wsModeBar" role="tablist" aria-label="工作区模式">
+            <button type="button" class="ws-mode-btn on" data-wsmode="template" role="tab" aria-selected="true">从 0 新建（Next.js 模板）</button>
+            <button type="button" class="ws-mode-btn" data-wsmode="git_worktree" role="tab" aria-selected="false">接入本地 Git 仓库（Worktree 隔离）</button>
+          </div>
+          <input type="hidden" name="workspaceMode" id="ntWorkspaceMode" value="template" />
+
+          <div class="repo-box" id="repoModeBox" hidden>
+            <div class="lbl">
+              <span>本地 Git 仓库路径</span>
+              <span style="font-size:11px;color:var(--page-ink-4)">隔离分支 handy/&lt;taskId&gt; · 绝不直接改 main</span>
+            </div>
+            <div class="repo-input-row">
+              <input class="inp mono" name="sourceRepoPath" id="ntRepoPath" placeholder="/path/to/your/git-repo" autocomplete="off" spellcheck="false" />
+              <button type="button" class="btn" id="inspectRepoBtn">检测仓库</button>
+            </div>
+            <div class="repo-meta" id="repoInspectMeta" hidden></div>
+            <div class="row2" id="repoBranchRow" hidden style="margin-top:8px">
+              <div>
+                <div class="lbl"><span>基线分支</span></div>
+                <select class="inp mono" name="baseBranch" id="ntBaseBranch"></select>
+              </div>
+              <div>
+                <div class="lbl"><span>Gate 1 门禁预设</span></div>
+                <select class="inp" name="gatePreset" id="ntGatePreset">
+                  <option value="auto" selected>自动识别（推荐）</option>
+                  <option value="node">Node.js / TypeScript</option>
+                  <option value="python">Python (pytest)</option>
+                  <option value="go">Go (vet + test)</option>
+                  <option value="rust">Rust (check + test)</option>
+                  <option value="golden-nextjs">Next.js + Prisma + Playwright</option>
+                  <option value="custom">自定义命令</option>
+                </select>
+              </div>
+            </div>
+            <div id="customGateWrap" hidden style="margin-top:8px">
+              <div class="lbl"><span>自定义 Gate 1 命令（每行一条，格式：名称: 命令 或直接写命令）</span></div>
+              <textarea class="inp mono" id="ntGateCommands" rows="2" placeholder="typecheck: pnpm run typecheck&#10;test: pnpm test"></textarea>
+            </div>
+          </div>
+
+          <div class="lbl">任务标题</div>
+          <input class="inp" name="title" id="ntTitle" required placeholder="例如：团队需求收集与排期看板" value="" />
+
+          <div class="lbl">需求目标（一句话讲清范围、持久化与交互）</div>
+          <textarea class="inp" name="goal" id="ntGoal" rows="3" required placeholder="描述核心页面、关键交互、持久化方式与明确不做的功能..."></textarea>
+
+          <div class="preset-row sample-row">
+            <span class="muted" style="font-size:11.5px">一键填入示例：</span>
+            <button type="button" class="pchip" data-sample="kanban">需求排期看板</button>
+            <button type="button" class="pchip" data-sample="luma">活动邀请签到台</button>
+            <button type="button" class="pchip" data-sample="tuangou">社区团购主页（只读）</button>
+          </div>
+
+          <div class="row2">
+            <div>
+              <div class="lbl"><span>执行器</span></div>
+              <select class="inp" name="executor" id="executorSelect" hidden tabindex="-1" aria-hidden="true">
+                <option value="opencode" selected>opencode（推荐）</option>
+                <option value="claude">claude</option>
+                <option value="codex">codex</option>
+                <option value="mock">mock（快速演示真 Gate 1）</option>
+              </select>
+              <button type="button" class="csel-btn" id="execSelectBtn" aria-haspopup="listbox" aria-expanded="false" aria-controls="execMenu">
+                <span class="csel-val" id="execSelectVal"></span>
+                <i data-lucide="chevron-down" class="ico csel-chev"></i>
+              </button>
+            </div>
+            <div>
+              <div class="lbl">
+                <span>模型标识</span>
+                <button type="button" class="model-sync-btn" id="refreshModelsBtn" title="重新执行 opencode models 同步本机可用模型">
+                  <i data-lucide="refresh-cw" class="ico"></i><span>同步</span>
+                </button>
+              </div>
+              <div class="combo-box" id="modelCombo">
+                <span class="combo-badge" id="modelComboBadge" aria-hidden="true"></span>
+                <input class="combo-inp mono" name="model" id="modelInput" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="modelMenu" value="" placeholder="搜索或输入 provider/model" />
+                <button type="button" class="combo-toggle" id="modelMenuToggle" tabindex="-1" aria-label="展开模型列表">
+                  <i data-lucide="chevron-down" class="ico csel-chev"></i>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="preset-row" id="modelPresetRow">
+            <span class="muted" style="font-size:11.5px">可用模型：</span>
+            <button type="button" class="pchip" data-preset="mock|">mock</button>
+          </div>
+
+          <label class="join" style="margin-top:10px;padding:8px 10px;font-size:12px">
+            <input type="checkbox" name="autoSwitchModel" id="autoSwitchModelChk" />
+            <span>遇限流或超时时自动切换备选模型（默认关闭以保护额度；空转熔断永不自动接棒）</span>
+          </label>
+
+          <div class="wft" style="padding:14px 0 0;margin-top:12px;border-top:1px solid var(--page-line)">
+            <span class="hint">下一步由 Handy 确认关键细节，确认后自动推进交付</span>
+            <span class="sp"></span>
+            <button type="button" class="btn" id="cancelNewModal">取消</button>
+            <button type="button" class="btn pri" id="goClarifyBtn">下一步：确认细节 →</button>
+          </div>
+        </div>
+
+        <!-- Step 2: Handy Team Planner + Clarification Questions -->
+        <div id="newStep2" hidden>
+          <div id="teamPlanBox" class="team-plan-box"></div>
+          <div id="clarifyList" class="clarify-list"></div>
+          <div class="wft" style="padding:14px 0 0;margin-top:12px;border-top:1px solid var(--page-line)">
+            <button type="button" class="btn" id="backStep1Btn">← 返回修改</button>
+            <span class="sp"></span>
+            <button type="submit" class="btn pri">确认并启动任务</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- 3-Step Add Specialist Role Wizard Modal -->
+  <div class="scrim" id="roleWiz" role="dialog" aria-modal="true" aria-labelledby="rwTitle">
+    <div class="wiz">
+      <aside class="wprev">
+        <div class="k">实时预览</div>
+        <div class="big live" id="rwPvAv"></div>
+        <div class="pn" id="rwPvN"></div>
+        <div class="pd" id="rwPvD"></div>
+        <div class="pc"><h6>挂载插槽 &amp; 产出</h6><div id="rwPvSlot" style="font-size:11.5px;color:var(--page-brand-ink)"></div></div>
+        <div class="pc"><h6>负责</h6><ul id="rwPvDuty"></ul></div>
+        <div class="pc"><h6>不负责</h6><ul id="rwPvNot"></ul></div>
+        <div class="pc"><h6>Skills</h6><div class="sks" id="rwPvSk"></div></div>
+      </aside>
+      <div class="wmain">
+        <div class="whd">
+          <h3 id="rwTitle">添加专家角色</h3>
+          <div class="stp" id="rwStp">
+            <button type="button" data-s="0" class="on"><b>1</b>身份</button>
+            <button type="button" data-s="1"><b>2</b>职责与插槽</button>
+            <button type="button" data-s="2"><b>3</b>思考模型</button>
+          </div>
+          <button type="button" class="x" id="rwClose" aria-label="关闭"><i data-lucide="x" class="ico"></i></button>
+        </div>
+        <div class="wbody">
+          <!-- Step 1: Identity -->
+          <div class="pane on" data-p="0">
+            <div class="lbl">从专家模板开始（全栈阿铁保持一体，不拆前后端）</div>
+            <div class="tpls" id="rwTpls"></div>
+            <div class="lbl">或用一句话描述你要的人</div>
+            <div class="desc">
+              <input class="inp" id="rwDesc" placeholder="例如：负责 OWASP 安全审计与越权检查的安全专家" />
+              <button type="button" class="btn magic" id="rwMagic"><i data-lucide="wand-sparkles" class="ico"></i>帮我填好</button>
+            </div>
+            <div class="row2" style="margin-top:4px">
+              <div>
+                <div class="lbl">名字</div>
+                <input class="inp" id="rwName" maxlength="10" placeholder="如：小安" />
+                <div class="err" id="rwErrName">请起个角色名字</div>
+              </div>
+              <div>
+                <div class="lbl">职能标签</div>
+                <input class="inp" id="rwDu" maxlength="8" placeholder="如：安全" />
+              </div>
+            </div>
+            <div class="lbl">形象与色系</div>
+            <div class="avs" id="rwAvs"></div>
+            <div class="hues" id="rwHues"></div>
+          </div>
+
+          <!-- Step 2: Slot, Duty & Skills -->
+          <div class="pane" data-p="1">
+            <div class="row2">
+              <div>
+                <div class="lbl">挂载阶段插槽（确定性接入状态机）</div>
+                <select class="inp" id="rwSlot">
+                  <option value="before_spec">Spec 之前（调研 / 数据口径）</option>
+                  <option value="before_ui">Spec 后 · UI 前（文案 / 引导）</option>
+                  <option value="after_gate1">Gate 1 后（只读安全 / 专项审查）</option>
+                  <option value="after_qa">QA 通过后（运维 / 部署预案）</option>
+                </select>
+              </div>
+              <div>
+                <div class="lbl">输出产物文件名（落入 artifacts/）</div>
+                <input class="inp mono" id="rwOut" placeholder="research.md" />
+              </div>
+            </div>
+            <label class="join" style="margin-top:10px;padding:8px 10px;font-size:12px">
+              <input type="checkbox" id="rwReadOnly" checked />
+              <span>严禁修改业务源码（只读安全边界保护，推荐开启）</span>
+            </label>
+            <div class="lbl"><span>负责什么</span><span>每行一条</span></div>
+            <textarea class="inp" id="rwDuty" rows="3"></textarea>
+            <div class="lbl"><span>明确不负责</span><span>防止越界，每行一条</span></div>
+            <textarea class="inp" id="rwNot" rows="2"></textarea>
+            <div class="lbl"><span>Skills 标签</span><span id="rwSkCnt"></span></div>
+            <div class="sklib" id="rwSkLib"></div>
+          </div>
+
+          <!-- Step 3: Model & Join -->
+          <div class="pane" data-p="2">
+            <div class="lbl"><span>固定使用的思考模型</span><span>可随时在角色面板热切换</span></div>
+            <div class="mgrid" id="rwModels"></div>
+            <div class="lbl"><span>补充执行准则（可选）</span></div>
+            <textarea class="inp" id="rwPrompt" rows="2" placeholder="可选：写入该角色专属的检查清单或输出格式约束..."></textarea>
+            <label class="join" id="rwJoinWrap">
+              <input type="checkbox" id="rwJoin" checked />
+              <span>同时加入当前任务「<b id="rwJoinTask"></b>」</span>
+            </label>
+          </div>
+        </div>
+        <div class="wft">
+          <span class="hint" id="rwHint">选模板最快，之后都能改</span>
+          <span class="sp"></span>
+          <button type="button" class="btn" id="rwBack">上一步</button>
+          <button type="button" class="btn pri" id="rwNext">下一步</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Screenshot Lightbox -->
+  <div class="scrim" id="lightbox" role="dialog" aria-modal="true">
+    <div class="lightbox-card">
+      <button class="icon-close" id="closeLightbox" aria-label="关闭"><i data-lucide="x" class="ico"></i></button>
+      <img id="lightboxImg" src="" alt="Playwright screenshot" />
+      <div id="lightboxCap" class="mono"></div>
+    </div>
+  </div>
+
+  <!-- Inline Plain-Language Glossary Floating Popover -->
+  <div class="gloss-tip" id="glossTip" role="tooltip" hidden>
+    <div class="gloss-tip-hd">
+      <span class="gloss-cat" id="glossTipCat">设计词汇</span>
+      <b class="gloss-title" id="glossTipTerm">骨架屏</b>
+    </div>
+    <p class="gloss-plain" id="glossTipPlain"></p>
+    <div class="gloss-ft">
+      <span class="gloss-why" id="glossTipWhy"></span>
+      <button type="button" class="gloss-all-link" id="glossTipAllBtn">全部词汇 →</button>
+    </div>
+  </div>
+
+  <!-- Floating Custom Select / Model Combobox Menus -->
+  <div class="cmenu" id="execMenu" role="listbox" aria-label="选择执行器" hidden></div>
+  <div class="cmenu cmenu-models" id="modelMenu" role="listbox" aria-label="选择模型" hidden></div>
+
+  <!-- Plain-Language Glossary Booklet Modal -->
+  <div class="scrim" id="glossModal" role="dialog" aria-modal="true" aria-labelledby="glossModalTitle">
+    <div class="gloss-dialog">
+      <div class="whd">
+        <h3 id="glossModalTitle">HANDY 词汇人话小册子</h3>
+        <span class="gloss-sub-pill" id="glossCountPill">30 条</span>
+        <button class="x" id="closeGlossModal" aria-label="关闭"><i data-lucide="x" class="ico"></i></button>
+      </div>
+      <div class="gloss-toolbar">
+        <label class="gloss-search">
+          <i data-lucide="search" class="ico"></i>
+          <input id="glossSearchInput" placeholder="搜索设计、工程或产品词条（如：骨架屏、幂等、Gate 1）..." />
+        </label>
+        <div class="gloss-tabs" id="glossCatTabs">
+          <button type="button" class="gloss-tab on" data-gcat="all">全部</button>
+          <button type="button" class="gloss-tab" data-gcat="design">设计词汇</button>
+          <button type="button" class="gloss-tab" data-gcat="eng">工程词汇</button>
+          <button type="button" class="gloss-tab" data-gcat="pm">产品词汇</button>
+        </div>
+      </div>
+      <div class="gloss-body" id="glossGrid"></div>
+    </div>
+  </div>
+
+  <!-- Environment Doctor Modal (Open-Source Onboarding & Self-Check) -->
+  <div class="scrim" id="doctorModal" role="dialog" aria-modal="true" aria-labelledby="doctorModalTitle">
+    <div class="gloss-dialog doctor-dialog">
+      <div class="whd">
+        <h3 id="doctorModalTitle">环境自检（Doctor）</h3>
+        <span class="gloss-sub-pill" id="doctorSummaryPill">检测中...</span>
+        <button class="x" id="closeDoctorModal" aria-label="关闭"><i data-lucide="x" class="ico"></i></button>
+      </div>
+      <div class="doctor-body" id="doctorBody"></div>
+      <div class="wft doctor-ft">
+        <button type="button" class="btn" id="doctorRefreshBtn"><i data-lucide="refresh-cw" class="ico"></i>重新检测</button>
+        <span class="sp"></span>
+        <button type="button" class="btn pri" id="doctorRunDemoBtn"><i data-lucide="play" class="ico"></i>一键跑内置 Demo（Mock）</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

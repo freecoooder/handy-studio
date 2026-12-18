@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install dependencies
+        run: pnpm run setup
+      - name: Typecheck engine
+        run: pnpm run engine:typecheck
+      - name: Run engine tests
+        run: pnpm run engine:test
+      - name: Check web syntax
+        run: node --check web/app.js

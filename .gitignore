@@ -1,0 +1,16 @@
+node_modules/
+.next/
+dist/
+coverage/
+test-results/
+playwright-report/
+runs/
+.docs/
+*.db
+*.db-journal
+*.log
+*.tsbuildinfo
+.DS_Store
+.env
+.env.local
+engine/custom-roles.json

@@ -1,0 +1,40 @@
+{
+  "name": "handy-studio",
+  "version": "0.2.0",
+  "license": "MIT",
+  "description": "HANDY Studio — Local-First Autonomous Software Delivery Studio (Bring Your Own Coding CLI)",
+  "homepage": "https://github.com/freecoooder/handy-studio",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/freecoooder/handy-studio.git"
+  },
+  "bugs": {
+    "url": "https://github.com/freecoooder/handy-studio/issues"
+  },
+  "keywords": [
+    "ai-agent",
+    "autonomous-coding",
+    "claude-code",
+    "codex",
+    "opencode",
+    "developer-tools",
+    "local-first",
+    "nextjs"
+  ],
+  "engines": {
+    "node": ">=22.6.0"
+  },
+  "scripts": {
+    "setup": "pnpm --dir engine install && pnpm --dir templates/golden-nextjs install",
+    "serve": "node --experimental-strip-types engine/src/cli.ts serve",
+    "doctor": "node --experimental-strip-types engine/src/cli.ts doctor",
+    "gate": "node --experimental-strip-types engine/src/cli.ts gate",
+    "run": "node --experimental-strip-types engine/src/cli.ts run",
+    "resume": "node --experimental-strip-types engine/src/cli.ts resume",
+    "status": "node --experimental-strip-types engine/src/cli.ts status",
+    "init-contract": "node --experimental-strip-types engine/src/cli.ts init-contract",
+    "engine:typecheck": "pnpm --dir engine run typecheck",
+    "engine:test": "node --experimental-strip-types --test engine/tests/*.test.ts",
+    "template:gate": "node --experimental-strip-types engine/src/cli.ts gate templates/golden-nextjs"
+  }
+}
